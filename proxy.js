@@ -13,6 +13,7 @@ import { createServerClient } from "@supabase/ssr";
 // Аль замд ямар эрх хэрэгтэй вэ
 const PROTECTED = [
   { prefix: "/student", roles: ["student", "teacher", "admin"] },
+  { prefix: "/exam", roles: ["student", "teacher", "admin"] },
   { prefix: "/teacher", roles: ["teacher", "admin"] },
   { prefix: "/admin", roles: ["admin"] },
 ];

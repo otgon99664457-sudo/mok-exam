@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import UserMenu from "@/components/UserMenu";
+import "katex/dist/katex.min.css"; // Томьёоны загвар
 import "./globals.css";
 
 // Кирилл үсэгтэй фонт (монгол бичигт хэрэгтэй)
