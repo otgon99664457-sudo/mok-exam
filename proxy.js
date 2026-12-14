@@ -12,6 +12,7 @@ import { createServerClient } from "@supabase/ssr";
 
 // Аль замд ямар эрх хэрэгтэй вэ
 const PROTECTED = [
+  { prefix: "/onboarding", roles: ["student", "teacher", "admin"] },
   { prefix: "/student", roles: ["student", "teacher", "admin"] },
   { prefix: "/exam", roles: ["student", "teacher", "admin"] },
   { prefix: "/teacher", roles: ["teacher", "admin"] },
@@ -71,11 +72,15 @@ export async function proxy(request) {
   // Эрхийг profiles хүснэгтээс уншина.
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, profile_completed_at")
     .eq("id", userId)
     .single();
 
   if (!profile) return redirectTo(request, response, "/login");
+  // Сурагч бүртгэлийн маягтаа бөглөөгүй бол өөр хуудас нээхгүй
+  if (profile.role === "student" && !profile.profile_completed_at && !path.startsWith("/onboarding")) {
+    return redirectTo(request, response, "/onboarding");
+  }
   if (!rule.roles.includes(profile.role)) {
     return redirectTo(request, response, HOME_BY_ROLE[profile.role]);
   }

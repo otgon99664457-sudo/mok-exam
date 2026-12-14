@@ -8,6 +8,7 @@ const LINKS = [
   ["/teacher/import", "Excel импорт"],
   ["/teacher/tests", "Шалгалтууд"],
   ["/teacher/results", "Дүн"],
+  ["/teacher/students", "Сурагчид"],
 ];
 
 export default function TeacherLayout({ children }) {

@@ -14,5 +14,6 @@ export default function HomePage() {
 async function RedirectByRole() {
   const me = await getCurrentProfile();
   if (!me) redirect("/login");
+  if (me.needsOnboarding) redirect("/onboarding");
   redirect(HOME_BY_ROLE[me.role]);
 }

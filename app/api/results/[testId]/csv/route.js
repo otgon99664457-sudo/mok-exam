@@ -13,9 +13,9 @@ export async function GET(request, { params }) {
 
   // Таслал, хашилт агуулсан утгыг зөв хашина
   const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const header = ["Нэр", "Анги", "Төлөв", "Оноо", "Дээд оноо", "Band/Scaled", "Хугацаа (мин)", "Хувилбар"];
+  const header = ["Нэр", "Сургууль", "Анги", "Төлөв", "Оноо", "Дээд оноо", "Band/Scaled", "Хугацаа (мин)", "Хувилбар"];
   const rows = data.attempts.map((a) => [
-    a.profiles?.full_name, a.profiles?.class_name, a.status === "submitted" ? "Илгээсэн" : "Өгч байна",
+    a.profiles?.full_name, a.profiles?.school, a.profiles?.class_name, a.status === "submitted" ? "Илгээсэн" : "Өгч байна",
     a.raw_score, a.max_score, a.scaled_score, minutesBetween(a.started_at, a.submitted_at), a.version,
   ]);
   // ﻿ (BOM): Excel кирилл үсгийг зөв уншина

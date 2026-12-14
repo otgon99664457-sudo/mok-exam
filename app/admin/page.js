@@ -23,7 +23,7 @@ async function AdminContent() {
   const supabase = await createClient();
   const { data: profiles = [] } = await supabase
     .from("profiles")
-    .select("id, full_name, class_name, role, created_at")
+    .select("id, full_name, class_name, school, phone, parent_phone, role, created_at")
     .order("created_at", { ascending: false });
 
   // Имэйл нь auth.users-д байдаг тул admin client-ээр авна.
@@ -49,7 +49,8 @@ async function AdminContent() {
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>
               <th className="py-2 pr-4">Нэр</th>
-              <th className="py-2 pr-4">Анги</th>
+              <th className="py-2 pr-4">Сургууль, анги</th>
+              <th className="py-2 pr-4">Утас / Эцэг эх</th>
               <th className="py-2 pr-4">Имэйл</th>
               <th className="py-2 pr-4">Эрх</th>
             </tr>
@@ -58,7 +59,8 @@ async function AdminContent() {
             {profiles.map((p) => (
               <tr key={p.id} className="border-b border-slate-100">
                 <td className="py-2 pr-4 font-medium">{p.full_name || "—"}</td>
-                <td className="py-2 pr-4">{p.class_name || "—"}</td>
+                <td className="py-2 pr-4">{[p.school, p.class_name].filter(Boolean).join(", ") || "—"}</td>
+                <td className="whitespace-nowrap py-2 pr-4">{p.phone || "—"} / {p.parent_phone || "—"}</td>
                 <td className="py-2 pr-4">{emailById[p.id] || "—"}</td>
                 <td className="py-2 pr-4">
                   {p.id === me.id ? (

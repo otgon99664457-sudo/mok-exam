@@ -22,10 +22,12 @@ College Board болон IELTS-тэй холбоогүй.
 1. **Node.js 20+** суулгана: https://nodejs.org
 2. **Supabase төсөл** үүсгэнэ: https://supabase.com → New project (Free).
 3. Supabase → **SQL Editor** → `supabase/migrations/` доторх файлуудыг
-   **дарааллаар нь** (`0001`, `0002`, `0003`) нэг нэгээр хуулж буулгаад **Run**.
+   **дарааллаар нь** (`0001`, `0002`, `0003`, `0004`) нэг нэгээр хуулж буулгаад **Run**.
    (`0002` нь зураг, аудионы `media` хадгалах сан үүсгэнэ.)
-4. Supabase → **Authentication → Sign In / Providers** → "Allow new users to sign up"-ийг
-   **унтраана**. (Хэрэглэгчийг зөвхөн админ үүсгэнэ.)
+4. **Google-ээр нэвтрэх**-ийг тохируулна (доорх "Google нэвтрэлт" хэсгийг үз).
+   Supabase → **Authentication → Sign In / Providers** → "Allow new users to sign up"
+   **асаалттай** байх ёстой (сурагч анх Google-ээр ороход бүртгэл үүснэ). Шинэ
+   бүртгэл үргэлж "Сурагч" эрхтэй үүснэ; багш, админ эрхийг зөвхөн админ өгнө.
 5. `.env.example` файлыг `.env.local` нэрээр хуулаад Supabase → **Project Settings →
    API Keys**-ээс утгуудыг бөглөнө.
 6. Терминалд:
@@ -34,6 +36,33 @@ College Board болон IELTS-тэй холбоогүй.
    npm run dev
    ```
    Хөтчөөр http://localhost:3000 нээнэ.
+
+### Google нэвтрэлт
+
+Дэлгэрэнгүй: https://supabase.com/docs/guides/auth/social-login/auth-google
+
+1. https://console.cloud.google.com → шинэ project → **Google Auth Platform**
+   (OAuth consent screen): апп-ын нэр, имэйл бөглөнө. Audience = **External**.
+2. **Clients → Create client → Web application**:
+   - Authorized JavaScript origins: `http://localhost:3000` болон сайтын хаяг
+     (ж: `https://mock-exam.vercel.app`)
+   - Authorized redirect URIs: Supabase → Authentication → Sign In / Providers →
+     Google дээр харагдах **Callback URL** (`https://<таны-төсөл>.supabase.co/auth/v1/callback`)
+3. Гарсан **Client ID**, **Client secret**-ийг Supabase → Authentication →
+   Sign In / Providers → **Google**-д буулгаад асаана.
+4. Supabase → Authentication → **URL Configuration**:
+   - Site URL: сайтын хаяг
+   - Redirect URLs: `http://localhost:3000/auth/callback` болон
+     `https://<сайтын-хаяг>/auth/callback`
+5. Google-ийн secret-ийг GitHub-д бүү оруул. Энэ нь зөвхөн Supabase-д хадгалагдана.
+
+Нэвтрэлтийн дараалал: "Google-ээр нэвтрэх" → Google → Supabase →
+`/auth/callback` (app/auth/callback/route.js) → сурагч бол `/onboarding`
+маягт (овог, нэр, сургууль, анги, өөрийн утас, эцэг эхийн утас) → `/student`.
+Маягтаа бөглөөгүй сурагч өөр хуудас нээж чадахгүй (proxy.js, lib/auth.js).
+
+Багш Google-ээр бүртгүүлбэл эхлээд "Сурагч" болно. Админ түүний эрхийг
+"Багш" болгосны дараа маягт бөглөх шаардлагагүй болно.
 
 ### Анхны админыг үүсгэх
 
@@ -60,6 +89,20 @@ College Board болон IELTS-тэй холбоогүй.
 | 6 | Сурагчаар /teacher, /admin хаягийг гараар бичиж нээх | /student руу буцаана |
 | 7 | Багшаар нэвтрээд /admin нээх | /teacher руу буцаана |
 | 8 | Админаар сурагчийн эрхийг "Багш" болгох → сурагч дахин нэвтрэх | /teacher нээгдэнэ |
+
+## Google нэвтрэлт, бүртгэлийг хэрхэн турших вэ
+
+| # | Юу хийх | Хүлээгдэх үр дүн |
+|---|---|---|
+| 1 | /login → "Google-ээр нэвтрэх" | Google бүртгэл сонгох цонх |
+| 2 | Шинэ Google бүртгэлээр орох | "Бүртгэлээ гүйцээх" маягт |
+| 3 | Маягт бөглөхгүйгээр /student хаягийг нээх | Маягт руу буцаана |
+| 4 | Утсанд "9911" бичих | "8 оронтойгоор бичнэ үү" алдаа, бусад утга арилахгүй |
+| 5 | Хоёр утсыг ижил бичих | "Эцэг эхийн утас өөр байх ёстой" |
+| 6 | Зөв бөглөөд "Бүртгэлээ дуусгах" (`+976 9911-2233` ч болно) | /student нээгдэж, дээр овог нэр харагдана |
+| 7 | Дээд цэс → "Миний мэдээлэл" | Мэдээллээ засаж болно |
+| 8 | Багшаар → **Сурагчид** | Сургууль, анги, утас, эцэг эхийн утас; ангиар шүүнэ |
+| 9 | Хоёр дахь сурагчаар нэвтрээд DevTools-оос бусдын утсыг унших оролдлого | RLS зөвшөөрөхгүй (зөвхөн өөрийнхөө) |
 
 ## 2–4-р шатыг хэрхэн турших вэ
 
@@ -107,7 +150,9 @@ College Board болон IELTS-тэй холбоогүй.
 
 ## Компьютер дээрээ Supabase ажиллуулах (заавал биш)
 
-Docker суулгасан бол `npx supabase start` → `npx supabase db reset` гэж бүх
+Docker суулгасан бол (Google-ийн туршилтын түлхүүрийг
+`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`
+орчны хувьсагчид өгөөд) `npx supabase start` → `npx supabase db reset` гэж бүх
 migration-ыг локал өгөгдлийн санд ажиллуулж болно (`supabase/config.jsonc`).
 
 ## Хавтасны бүтэц
@@ -117,9 +162,11 @@ app/
   layout.js            Бүх хуудасны хүрээ (цэс, доод анхааруулга)
   page.js              Нүүр: эрхээр нь шилжүүлнэ
   login/               Нэвтрэх хуудас + signIn/signOut Server Action
+  auth/callback/       Google-ээс буцаж ирэх хаяг
+  onboarding/          Сурагчийн бүртгэлийн маягт (Миний мэдээлэл)
   student/             Сурагчийн тестүүд, дүн
   exam/[attemptId]/    Шалгалтын дэлгэц + серверийн action-ууд
-  teacher/             passages, questions, import, preview, tests, results
+  teacher/             passages, questions, import, preview, tests, results, students
   admin/               Хэрэглэгч үүсгэх, эрх солих
   api/results/.../csv  Дүнгийн CSV
 components/
@@ -131,6 +178,7 @@ lib/
   grading.js grade.js  Хариулт зөв эсэх, оролдлогыг дүгнэх
   shuffle.js           Асуулт, сонголт холих
   importQuestions.js   Excel-ийг шалгаж, монгол алдааны мессеж гаргах
+  studentInfo.js       Бүртгэлийн маягт, утасны дугаар шалгах
   supabase/server.js   Хэрэглэгчийн нэрээр ажиллах client (RLS-тэй)
   supabase/admin.js    Secret key-тэй client (RLS-гүй, зөвхөн сервер)
 proxy.js               Хуудас бүрийн өмнө нэвтрэлт шалгана
