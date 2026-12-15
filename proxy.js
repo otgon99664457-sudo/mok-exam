@@ -22,6 +22,18 @@ const PROTECTED = [
 const HOME_BY_ROLE = { student: "/student", teacher: "/teacher", admin: "/admin" };
 
 export async function proxy(request) {
+  // Supabase-ийн орчны хувьсагч тохируулаагүй бол ойлгомжтой алдаа харуулна
+  // (үгүй бол хөтөчид зөвхөн "Internal Server Error" гарна).
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return new NextResponse(
+      "<!doctype html><meta charset=utf-8><body style='font-family:sans-serif;padding:2rem'>" +
+        "<h1>Сайтын тохиргоо дутуу байна</h1>" +
+        "<p>NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY " +
+        "орчны хувьсагчдыг Vercel → Settings → Environment Variables-д нэмээд дахин Deploy хийнэ үү.</p>",
+      { status: 500, headers: { "content-type": "text/html; charset=utf-8" } }
+    );
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
